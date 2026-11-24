@@ -12,11 +12,11 @@ const syntaqRules = {
     },
 
     DetectSpaces() {
-        const spaceRegexp = /^[ \t\r]+/;
-        const match = spaceRegexp.exec(this.text);
+        const firstChar = this.text[0];
+        const spaceChars = [" ", "\t", "\r"];
 
-        if (match) {
-            return match[0];
+        if (spaceChars.includes(firstChar)) {
+            return firstChar;
         }
     },
 
