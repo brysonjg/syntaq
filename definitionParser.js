@@ -2,90 +2,36 @@ class DefinitionParser {
     static parse(xmlText) {
         const xmlParser = new DOMParser();
         const xmlDocument = xmlParser.parseFromString(xmlText, 'text/xml');
-        const highlighting = xmlDocument.querySelector("highlighting");
 
-        let outputJson = {
-            lists: {},
-            contexts: {},
-            itemDatas: {}
+        const grammar = {
+            lists: this.extractLists(xmlDocument),
+            contexts: this.extractContexts(xmlDocument),
+            itemDatas: this.extractItemDatas(xmlDocument),
         };
 
-        // parse lists
-        const lists = highlighting.querySelectorAll("list");
+        return grammar;
+    }
 
-        for (let list of lists) {
-            const items = list.querySelectorAll("item");
+    static extractLists(xmlDocument) {
+        const listElements = xmlDocument.querySelectorAll("list");
+        const lists = {};
+
+        for (const list of listElements) {
+            const listItems = list.querySelectorAll("item");
             const listName = list.getAttribute("name");
 
-            outputJson.lists[listName] = Array.from(
-                items,
+            lists[listName] = Array.from(
+                listItems,
                 item => item.textContent
             );
         }
 
-        // parse contexts
-        const contextContainer = highlighting.querySelector("contexts");
-        const contexts = contextContainer.querySelectorAll("context");
-
-        for (let context of contexts) {
-            const contextName = context.getAttribute("name");
-
-            outputJson.contexts[contextName] = {};
-
-            for (let attribute of context.attributes) {
-                if (attribute.name === "name") continue;
-
-                outputJson.contexts[contextName][attribute.name] = attribute.value;
-            }
-
-            outputJson.contexts[contextName].rules = [];
-
-            for (let rule of context.children) {
-                const ruleType = rule.tagName;
-                let attributes = {};
-
-                for (let attribute of rule.attributes) {
-                    attributes[attribute.name] = attribute.value;
-                }
-
-                outputJson.contexts[contextName].rules.push({
-                    type: ruleType,
-                    ...attributes
-                });
-            }
-        }
-
-        // parse IncludeRules
-        for (let name of Object.keys(outputJson.contexts)) {
-            outputJson.contexts[name].rules = this.resolveIncludes(
-                outputJson.contexts,
-                name,
-                new Set(),
-            );
-        }
-
-        // parse itemDatas
-        const itemDataContainer = highlighting.querySelector("itemDatas");
-        const itemDatas = itemDataContainer.querySelectorAll("itemData");
-
-        for (let itemData of itemDatas) {
-            const itemDataName = itemData.getAttribute("name");
-
-            outputJson.itemDatas[itemDataName] = {};
-
-            for (let attribute of itemData.attributes) {
-                if (attribute.name === "name") continue;
-
-                outputJson.itemDatas[itemDataName][attribute.name] = attribute.value;
-            }
-        }
-
-        return outputJson;
+        return lists;
     }
 
     static resolveIncludes(contexts, name, resolving) {
         if (resolving.has(name)) {
-            throw new Error(`This definistion has a IncludeRules cycle.`);
+            throw new Error(`This definition has a IncludeRules cycle.`);
         }
 
         resolving.add(name);
@@ -104,8 +50,73 @@ class DefinitionParser {
 
         resolving.delete(name);
 
-        contexts[name].rules = output
+        contexts[name].rules = output;
 
         return output;
+    }
+
+    static extractContexts(xmlDocument) {
+        const contextContainer = xmlDocument.querySelector("contexts");
+        const contextElements = contextContainer.querySelectorAll("context");
+        const contexts = {};
+
+        for (let context of contextElements) {
+            const contextName = context.getAttribute("name");
+
+            contexts[contextName] = {};
+
+            for (let attribute of context.attributes) {
+                if (attribute.name === "name") continue;
+
+                contexts[contextName][attribute.name] = attribute.value;
+            }
+
+            contexts[contextName].rules = [];
+
+            for (let rule of context.children) {
+                const ruleType = rule.tagName;
+                let attributes = {};
+
+                for (let attribute of rule.attributes) {
+                    attributes[attribute.name] = attribute.value;
+                }
+
+                contexts[contextName].rules.push({
+                    type: ruleType,
+                    ...attributes
+                });
+            }
+        }
+
+        // resolve includes
+        for (let name of Object.keys(contexts)) {
+            contexts[name].rules = this.resolveIncludes(
+                contexts,
+                name,
+                new Set(),
+            );
+        }
+
+        return contexts;
+    }
+
+    static extractItemDatas(xmlDocument) {
+        const itemDataContainer = xmlDocument.querySelector("itemDatas");
+        const itemDataElements = itemDataContainer.querySelectorAll("itemData");
+        const itemDatas = {};
+
+        for (let itemData of itemDataElements) {
+            const itemDataName = itemData.getAttribute("name");
+
+            itemDatas[itemDataName] = {};
+
+            for (let attribute of itemData.attributes) {
+                if (attribute.name === "name") continue;
+
+                itemDatas[itemDataName][attribute.name] = attribute.value;
+            }
+        }
+
+        return itemDatas;
     }
 }

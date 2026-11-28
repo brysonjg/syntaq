@@ -80,7 +80,7 @@ class SyntaqStateMachine {
         if (arrayA.length !== arrayB.length) return false;
 
         // this loop compairs backwards because state stacks
-        // are most likly to differ at the end
+        // are most likly to differ at their ends
         for (let i = arrayA.length - 1; i >= 0; i--) {
             if (arrayA[i] !== arrayB[i]) return false;
         }
@@ -120,7 +120,7 @@ class SyntaqStateMachine {
     }
 
     tokenizeLine(text, states) {
-        states = [...states]
+        states = [...states];
         let tokens = [];
         let index = 0;
 
@@ -146,7 +146,7 @@ class SyntaqStateMachine {
                 });
 
                 index += match.length;
-                matchedText = true
+                matchedText = true;
                 break;
             }
 
