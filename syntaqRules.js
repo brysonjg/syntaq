@@ -61,6 +61,6 @@ const syntaqRules = {
             location++;
         }
 
-        return this.text.slice(0, location)
+        return this.text.slice(0, location);
     }
 }

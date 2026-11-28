@@ -80,7 +80,7 @@ class SyntaqStateMachine {
         if (arrayA.length !== arrayB.length) return false;
 
         // this loop compairs backwards because state stacks
-        // are most likly to differ at the end
+        // are most likly to differ at their ends
         for (let i = arrayA.length - 1; i >= 0; i--) {
             if (arrayA[i] !== arrayB[i]) return false;
         }
@@ -88,7 +88,7 @@ class SyntaqStateMachine {
         return true;
     }
 
-    computeEndLineContexts(states) {
+    executeLineEndContexts(states) {
         states = [...states];
 
         let contextName = states[states.length - 1];
@@ -105,7 +105,7 @@ class SyntaqStateMachine {
 
             endlessLoopCounter++;
             if (endlessLoopCounter > 1024) {
-                throw new Error("Endless looping for endLineContext context switching");
+                throw new Error("Endless looping in lineEndContext context switching");
             }
 
             contextName = states[states.length - 1];
@@ -120,7 +120,7 @@ class SyntaqStateMachine {
     }
 
     tokenizeLine(text, states) {
-        states = [...states]
+        states = [...states];
         let tokens = [];
         let index = 0;
 
@@ -146,7 +146,7 @@ class SyntaqStateMachine {
                 });
 
                 index += match.length;
-                matchedText = true
+                matchedText = true;
                 break;
             }
 
@@ -167,7 +167,7 @@ class SyntaqStateMachine {
             }
         }
 
-        states = this.computeEndLineContexts(states);
+        states = this.executeLineEndContexts(states);
 
         return {tokens, states};
     }
