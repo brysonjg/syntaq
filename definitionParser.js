@@ -55,10 +55,45 @@ class DefinitionParser {
         return output;
     }
 
+    static includeRuleDelimiters(rule, delimiters) {
+        delimiters = new Set(delimiters);
+
+        const additionalDeliminator = rule.getAttribute("additionalDeliminator") ?? "";
+        const weakDeliminator = rule.getAttribute("weakDeliminator") ?? "";
+
+        for (let charicter of additionalDeliminator) {
+            delimiters.add(charicter);
+        }
+
+        for (let charicter of weakDeliminator) {
+            delimiters.delete(charicter);
+        }
+
+        return delimiters;
+    }
+
+    static retreveDefinedDelimiters(xmlDocument) {
+        const defaultDelimiters = "\t !%&()*+,-./:;<=>?[\\]^{|}~";
+
+        const general = xmlDocument.querySelector("general");
+        if (!general) return defaultDelimiters;
+
+        const keywords = general.querySelectorAll("keyword");
+        let delimiters = new Set([...defaultDelimiters]);
+
+        for (let keyword of keywords) {
+            delimiters = this.includeRuleDelimiters(keyword, delimiters);
+        }
+
+        return delimiters;
+    }
+
     static extractContexts(xmlDocument) {
         const contextContainer = xmlDocument.querySelector("contexts");
         const contextElements = contextContainer.querySelectorAll("context");
         const contexts = {};
+
+        const wordDelimiters = this.retreveDefinedDelimiters(xmlDocument);
 
         for (let context of contextElements) {
             const contextName = context.getAttribute("name");
@@ -76,6 +111,17 @@ class DefinitionParser {
             for (let rule of context.children) {
                 const ruleType = rule.tagName;
                 let attributes = {};
+
+                const ruleTypesUsingDelimiters = ["keyword", "Float", "HlCOct", "HlCHex", "Int", "WordDetect"];
+                if (ruleTypesUsingDelimiters.includes(ruleType)) {
+                    const delimiters = this.includeRuleDelimiters(rule, wordDelimiters);
+
+                    rule.removeAttribute("additionalDeliminator");
+                    rule.removeAttribute("weakDeliminator");
+
+                    const delimitersAsString = [...delimiters].join("");
+                    rule.setAttribute("wordDelimiters", delimitersAsString);
+                }
 
                 for (let attribute of rule.attributes) {
                     attributes[attribute.name] = attribute.value;
