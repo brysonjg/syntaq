@@ -112,8 +112,8 @@ class DefinitionParser {
                 const ruleType = rule.tagName;
                 let attributes = {};
 
-                const ruleTypesUsingDelimiters = ["keyword", "Float", "HlCOct", "HlCHex", "Int", "WordDetect"];
-                if (ruleTypesUsingDelimiters.includes(ruleType)) {
+                const rulesUsingDelimiters = ["keyword", "Float", "HlCOct", "HlCHex", "Int", "WordDetect"];
+                if (rulesUsingDelimiters.includes(ruleType)) {
                     const delimiters = this.includeRuleDelimiters(rule, wordDelimiters);
 
                     rule.removeAttribute("additionalDeliminator");

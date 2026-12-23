@@ -37,13 +37,23 @@ const syntaqRules = {
     },
 
     keyword() {
-        const words = this.grammar.lists[this.rule.String];
+        let offset = 0;
 
-        for (const word of words) {
-            if (this.text.startsWith(word)) {
-                return word;
-            }
+        while (this.text.length > offset && !this.rule.wordDelimiters.includes(this.text[offset])) {
+            offset++;
         }
+        if (offset == 0) {
+            return false;
+        }
+
+        const keywords = this.grammar.lists[this.rule.String];
+        const selectedSubsect = this.text.slice(0, offset);
+
+        if (keywords.includes(selectedSubsect)) {
+            return selectedSubsect;
+        }
+
+        return false; // TODO
     },
 
     RegExpr() {
@@ -81,6 +91,10 @@ const syntaqRules = {
         const delimiters = this.rule.wordDelimiters;
 
         if (this.position > 0 && !delimiters.includes(this.directPrecursingChar) && !delimiters.includes(this.text[0])) {
+            return false;
+        }
+
+        if (!this.text.startsWith(this.rule.String)) {
             return false;
         }
 

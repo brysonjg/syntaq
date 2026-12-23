@@ -49,6 +49,7 @@
         <script src="../language/gitignore.js" defer></script>
         <script src="../language/modelines.js" defer></script>
         <script src="../language/spdx-comments.js" defer></script>
+        <script src="../language/alert.js" defer></script>
 
         <script src="./colorData.js" defer></script>
         <script src="./testData.js" defer></script>
@@ -70,6 +71,7 @@
 
                     span.style.color = styleData.color;
                     if (styleData.bold) span.classList.add("bold");
+                    if (styleData.background) span.style.backgroundColor = styleData.background;
                     if (styleData.underline) span.classList.add("underline");
 
                     span.textContent = token.content;

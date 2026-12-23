@@ -16,7 +16,8 @@ this.typeColors = {
     dsComment: {color: "slategray"},
     dsCommentVar: {color: "slategray"},
     dsAnnotation: {color: "#485"},
-    dsRegionMarker: {color: "#38b"}
+    dsRegionMarker: {color: "#38b"},
     dsOthers: {color: "#485"},
+    dsAlert: {color: "greenyellow", background: "#f026"},
     dsError: {color: "red", underline: true}
 };
