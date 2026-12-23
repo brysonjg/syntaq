@@ -38,7 +38,9 @@ class SyntaqStateMachine {
         }
 
         while (context.startsWith("#pop")) {
-            stack.pop();
+            if (stack.length > 1) {
+                stack.pop();
+            }
 
             if (context.startsWith("#pop!")) {
                 context = context.slice(5);
@@ -46,10 +48,6 @@ class SyntaqStateMachine {
             }
 
             context = context.slice(4);
-        }
-
-        if (stack.length === 0) {
-            throw new Error("Cannot pop the last element of the context stack");
         }
 
         if (context === "") {

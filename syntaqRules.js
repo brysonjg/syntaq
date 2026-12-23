@@ -71,5 +71,24 @@ const syntaqRules = {
         }
 
         return this.text.slice(0, location);
+    },
+
+    WordDetect() {
+        if (this.text.length < this.rule.String.length) {
+            return false;
+        }
+
+        const delimiters = this.rule.wordDelimiters;
+
+        if (this.position > 0 && !delimiters.includes(this.directPrecursingChar) && !delimiters.includes(this.text[0])) {
+            return false;
+        }
+
+        if (this.text.length == this.rule.String.length
+            || delimiters.includes(this.text[this.rule.String.length])
+            || delimiters.includes(this.text[this.rule.String.length - 1])
+        ){
+            return this.rule.String;
+        }
     }
 }
