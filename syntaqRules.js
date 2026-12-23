@@ -6,6 +6,10 @@ const syntaqRules = {
     },
 
     Detect2Chars() {
+        if (text.length < 2) {
+            return false;
+        }
+
         if (this.text[0] === this.rule.char && this.text[1] === this.rule.char1) {
             return this.rule.char +  this.rule.char1;
         }
@@ -52,6 +56,12 @@ const syntaqRules = {
     },
 
     Int() {
+        const delimiters = this.rule.wordDelimiters;
+        const offset = this.position;
+        if (offset > 0 && !delimiters.includes(this.source[offset - 1])) {
+            return false;
+        }
+
         let location = 0;
 
         while (location < this.text.length) {

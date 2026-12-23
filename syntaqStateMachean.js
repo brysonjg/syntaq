@@ -140,8 +140,10 @@ class SyntaqStateMachine {
                     continue;
                 }
 
+                const attribute = rule.attribute ?? context.attribute;
+
                 tokens.push({
-                    type: this.attributeToType(rule.attribute),
+                    type: this.attributeToType(attribute),
                     content: match
                 });
 
