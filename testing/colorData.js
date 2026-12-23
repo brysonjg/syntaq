@@ -15,7 +15,7 @@ this.typeColors = {
     dsOperator: {color: "seagreen"},
     dsComment: {color: "slategray"},
     dsCommentVar: {color: "slategray"},
-    dsAnnotation: {color: "mediumseagreen"},
-    dsOthers: {color: "mediumseagreen"},
+    dsAnnotation: {color: "#485"},
+    dsOthers: {color: "#485"},
     dsError: {color: "red", underline: true}
 };

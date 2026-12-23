@@ -57,8 +57,7 @@ const syntaqRules = {
 
     Int() {
         const delimiters = this.rule.wordDelimiters;
-        const offset = this.position;
-        if (offset > 0 && !delimiters.includes(this.source[offset - 1])) {
+        if (this.position > 0 && !delimiters.includes(this.directPrecursingChar)) {
             return false;
         }
 
