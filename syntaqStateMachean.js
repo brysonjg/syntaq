@@ -18,7 +18,7 @@ class SyntaqStateMachine {
             position: position,
             source: text,
             text: text.slice(position),
-            directPrecursingChar: text.charAt(position - 1),
+            prerangeChar: text[position - 1],
             grammar: {
                 lists: this.grammar.lists,
             }

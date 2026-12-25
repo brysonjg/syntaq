@@ -36,10 +36,20 @@ const syntaqRules = {
         }
     },
 
+    RegExpr() {
+        const regexp = new RegExp("^" + this.rule.String);
+        const matches = regexp.exec(this.text);
+
+        if (matches) {
+            return matches[0];
+        }
+    },
+
     keyword() {
+        const delimiters = this.rule.wordDelimiters;
         let offset = 0;
 
-        while (this.text.length > offset && !this.rule.wordDelimiters.includes(this.text[offset])) {
+        while (this.text.length > offset && !delimiters.includes(this.text[offset])) {
             offset++;
         }
         if (offset == 0) {
@@ -53,34 +63,25 @@ const syntaqRules = {
             return selectedSubsect;
         }
 
-        return false; // TODO
-    },
-
-    RegExpr() {
-        const regexp = new RegExp("^" + this.rule.String);
-        const matches = regexp.exec(this.text);
-
-        if (matches) {
-            return matches[0];
-        }
+        return false; // TODO (See C++ Implementation)
     },
 
     Int() {
         const delimiters = this.rule.wordDelimiters;
-        if (this.position > 0 && !delimiters.includes(this.directPrecursingChar)) {
+        if (this.position > 0 && !delimiters.includes(this.prerangeChar)) {
             return false;
         }
 
-        let location = 0;
+        let offset = 0;
 
-        while (location < this.text.length) {
-            const numbcode = this.text.charCodeAt(location);
-            if (numbcode > 57 || numbcode < 48) break;
+        while (offset < this.text.length) {
+            const charCode = this.text.charCodeAt(offset);
+            if (charCode > 57 || charCode < 48) break; // ascii range for numbers
 
-            location++;
+            offset++;
         }
 
-        return this.text.slice(0, location);
+        return this.text.slice(0, offset);
     },
 
     WordDetect() {
@@ -90,7 +91,10 @@ const syntaqRules = {
 
         const delimiters = this.rule.wordDelimiters;
 
-        if (this.position > 0 && !delimiters.includes(this.directPrecursingChar) && !delimiters.includes(this.text[0])) {
+        if (this.position > 0
+            && !delimiters.includes(this.prerangeChar)
+            && !delimiters.includes(this.text[0])
+        ){
             return false;
         }
 

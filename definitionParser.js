@@ -94,6 +94,9 @@ class DefinitionParser {
         const contexts = {};
 
         const wordDelimiters = this.retreveDefinedDelimiters(xmlDocument);
+        const delimiterRules = [
+                "keyword", "Float", "HlCOct", "HlCHex", "Int", "WordDetect"
+            ];
 
         for (let context of contextElements) {
             const contextName = context.getAttribute("name");
@@ -112,14 +115,13 @@ class DefinitionParser {
                 const ruleType = rule.tagName;
                 let attributes = {};
 
-                const rulesUsingDelimiters = ["keyword", "Float", "HlCOct", "HlCHex", "Int", "WordDetect"];
-                if (rulesUsingDelimiters.includes(ruleType)) {
+                if (delimiterRules.includes(ruleType)) {
                     const delimiters = this.includeRuleDelimiters(rule, wordDelimiters);
 
                     rule.removeAttribute("additionalDeliminator");
                     rule.removeAttribute("weakDeliminator");
 
-                    const delimitersAsString = [...delimiters].join("");
+                    const delimitersAsString = Array.from(delimiters).join("");
                     rule.setAttribute("wordDelimiters", delimitersAsString);
                 }
 
