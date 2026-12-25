@@ -61,18 +61,18 @@ class DefinitionParser {
         const additionalDeliminator = rule.getAttribute("additionalDeliminator") ?? "";
         const weakDeliminator = rule.getAttribute("weakDeliminator") ?? "";
 
-        for (let charicter of additionalDeliminator) {
-            delimiters.add(charicter);
+        for (let character of additionalDeliminator) {
+            delimiters.add(character);
         }
 
-        for (let charicter of weakDeliminator) {
-            delimiters.delete(charicter);
+        for (let character of weakDeliminator) {
+            delimiters.delete(character);
         }
 
         return delimiters;
     }
 
-    static retreveDefinedDelimiters(xmlDocument) {
+    static retrieveDefinedDelimiters(xmlDocument) {
         const defaultDelimiters = "\t !%&()*+,-./:;<=>?[\\]^{|}~";
 
         const general = xmlDocument.querySelector("general");
@@ -93,7 +93,7 @@ class DefinitionParser {
         const contextElements = contextContainer.querySelectorAll("context");
         const contexts = {};
 
-        const wordDelimiters = this.retreveDefinedDelimiters(xmlDocument);
+        const wordDelimiters = this.retrieveDefinedDelimiters(xmlDocument);
         const delimiterRules = [
                 "keyword", "Float", "HlCOct", "HlCHex", "Int", "WordDetect"
             ];

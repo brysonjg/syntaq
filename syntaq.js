@@ -9,8 +9,8 @@ class syntaq {
         const xmlText = this.languages[language];
         const grammar = this.grammarize(xmlText);
 
-        const stateMachean = new SyntaqStateMachine(grammar);
-        const tokens = stateMachean.tokenize(text);
+        const stateMachine = new SyntaqStateMachine(grammar);
+        const tokens = stateMachine.tokenize(text);
 
         return tokens;
     }

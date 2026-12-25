@@ -18,7 +18,7 @@ class SyntaqStateMachine {
             position: position,
             source: text,
             text: text.slice(position),
-            prerangeChar: text[position - 1],
+            priorChar: text[position - 1],
             grammar: {
                 lists: this.grammar.lists,
             }
@@ -78,8 +78,8 @@ class SyntaqStateMachine {
     arraysEquivalent(arrayA, arrayB) {
         if (arrayA.length !== arrayB.length) return false;
 
-        // this loop compairs backwards because state stacks
-        // are most likly to differ at their ends
+        // this loop compares backwards because state stacks
+        // are most likely to differ at their ends
         for (let i = arrayA.length - 1; i >= 0; i--) {
             if (arrayA[i] !== arrayB[i]) return false;
         }

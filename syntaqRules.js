@@ -57,10 +57,10 @@ const syntaqRules = {
         }
 
         const keywords = this.grammar.lists[this.rule.String];
-        const selectedSubsect = this.text.slice(0, offset);
+        const wordCandidate = this.text.slice(0, offset);
 
-        if (keywords.includes(selectedSubsect)) {
-            return selectedSubsect;
+        if (keywords.includes(wordCandidate)) {
+            return wordCandidate;
         }
 
         return false; // TODO (See C++ Implementation)
@@ -68,7 +68,7 @@ const syntaqRules = {
 
     Int() {
         const delimiters = this.rule.wordDelimiters;
-        if (this.position > 0 && !delimiters.includes(this.prerangeChar)) {
+        if (this.position > 0 && !delimiters.includes(this.priorChar)) {
             return false;
         }
 
@@ -92,7 +92,7 @@ const syntaqRules = {
         const delimiters = this.rule.wordDelimiters;
 
         if (this.position > 0
-            && !delimiters.includes(this.prerangeChar)
+            && !delimiters.includes(this.priorChar)
             && !delimiters.includes(this.text[0])
         ){
             return false;
