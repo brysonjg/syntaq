@@ -29,6 +29,18 @@ class DefinitionParser {
         return lists;
     }
 
+    static compileAttributes(element, exclude = []) {
+        const attributes = {};
+
+        for (let attribute of element.attributes) {
+            if (exclude.includes(attribute.name)) continue;
+
+            attributes[attribute.name] = attribute.value;
+        }
+
+        return attributes;
+    }
+
     static resolveIncludes(contexts, name, resolving) {
         if (resolving.has(name)) {
             throw new Error(`This definition has a IncludeRules cycle.`);
@@ -50,12 +62,10 @@ class DefinitionParser {
 
         resolving.delete(name);
 
-        contexts[name].rules = output;
-
         return output;
     }
 
-    static includeRuleDelimiters(rule, delimiters) {
+    static applyDelimiters(rule, delimiters) {
         delimiters = new Set(delimiters);
 
         const additionalDeliminator = rule.getAttribute("additionalDeliminator") ?? "";
@@ -72,17 +82,17 @@ class DefinitionParser {
         return delimiters;
     }
 
-    static retrieveDefinedDelimiters(xmlDocument) {
+    static extractWordDelimiters(xmlDocument) {
         const defaultDelimiters = "\t !%&()*+,-./:;<=>?[\\]^{|}~";
+        const delimiters = new Set(defaultDelimiters);
 
         const general = xmlDocument.querySelector("general");
-        if (!general) return defaultDelimiters;
+        if (!general) return delimiters;
 
         const keywords = general.querySelectorAll("keyword");
-        let delimiters = new Set([...defaultDelimiters]);
 
         for (let keyword of keywords) {
-            delimiters = this.includeRuleDelimiters(keyword, delimiters);
+            delimiters = this.applyDelimiters(keyword, delimiters);
         }
 
         return delimiters;
@@ -93,40 +103,28 @@ class DefinitionParser {
         const contextElements = contextContainer.querySelectorAll("context");
         const contexts = {};
 
-        const wordDelimiters = this.retrieveDefinedDelimiters(xmlDocument);
-        const delimiterRules = [
-                "keyword", "Float", "HlCOct", "HlCHex", "Int", "WordDetect"
-            ];
+        const globalDelimiters = this.extractWordDelimiters(xmlDocument);
+        const rulesThatUseDelimiters = [
+            "keyword", "Float", "HlCOct", "HlCHex", "Int", "WordDetect"
+        ];
 
         for (let context of contextElements) {
             const contextName = context.getAttribute("name");
-
-            contexts[contextName] = {};
-
-            for (let attribute of context.attributes) {
-                if (attribute.name === "name") continue;
-
-                contexts[contextName][attribute.name] = attribute.value;
-            }
-
+            contexts[contextName] = this.compileAttributes(context, ["name"]);
             contexts[contextName].rules = [];
 
             for (let rule of context.children) {
                 const ruleType = rule.tagName;
-                let attributes = {};
+                const attributes = this.compileAttributes(rule);
 
-                if (delimiterRules.includes(ruleType)) {
-                    const delimiters = this.includeRuleDelimiters(rule, wordDelimiters);
+                if (rulesThatUseDelimiters.includes(ruleType)) {
+                    const delimiters = this.applyDelimiters(rule, globalDelimiters);
 
-                    rule.removeAttribute("additionalDeliminator");
-                    rule.removeAttribute("weakDeliminator");
+                    delete attributes.additionalDeliminator;
+                    delete attributes.weakDeliminator;
 
                     const delimitersAsString = Array.from(delimiters).join("");
-                    rule.setAttribute("wordDelimiters", delimitersAsString);
-                }
-
-                for (let attribute of rule.attributes) {
-                    attributes[attribute.name] = attribute.value;
+                    attributes.wordDelimiters = delimitersAsString;
                 }
 
                 contexts[contextName].rules.push({
@@ -156,13 +154,7 @@ class DefinitionParser {
         for (let itemData of itemDataElements) {
             const itemDataName = itemData.getAttribute("name");
 
-            itemDatas[itemDataName] = {};
-
-            for (let attribute of itemData.attributes) {
-                if (attribute.name === "name") continue;
-
-                itemDatas[itemDataName][attribute.name] = attribute.value;
-            }
+            itemDatas[itemDataName] = this.compileAttributes(itemData, ["name"]);
         }
 
         return itemDatas;
